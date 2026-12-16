@@ -10,10 +10,64 @@ $script:isBreak = $false
 $script:remaining = $focusSeconds
 $script:deadline = $null
 $script:nextCardAt = 0
-$script:completed = 0
 $script:deck = [System.Collections.Generic.Queue[object]]::new()
 $script:currentCard = $null
 $script:hideCardAt = $null
+$script:reviewingSaved = $false
+$script:savedReferences = [System.Collections.Generic.HashSet[string]]::new()
+$stateDirectory = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'NEC Ticker'
+$statePath = Join-Path $stateDirectory 'settings.json'
+$state = @{
+    cadence = 0
+    pinned = $true
+    date = [DateTime]::Today.ToString('yyyy-MM-dd')
+    completed = 0
+    x = $null
+    y = $null
+}
+
+if (Test-Path -LiteralPath $statePath -PathType Leaf) {
+    try {
+        $stored = Get-Content -LiteralPath $statePath -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($stored.cadence -is [int] -and $stored.cadence -in 0..3) { $state.cadence = $stored.cadence }
+        if ($stored.pinned -is [bool]) { $state.pinned = $stored.pinned }
+        if ($stored.date -eq $state.date -and $stored.completed -is [int] -and $stored.completed -ge 0) {
+            $state.completed = $stored.completed
+        }
+        if ($stored.x -is [int] -and $stored.y -is [int]) {
+            $state.x = $stored.x
+            $state.y = $stored.y
+        }
+        foreach ($card in $cards) {
+            if ($card.reference -in $stored.saved) { [void]$script:savedReferences.Add($card.reference) }
+        }
+    } catch {
+        Write-Verbose "Could not read saved settings. $($_.Exception.Message)"
+    }
+}
+
+function Save-TickerState {
+    $temporaryPath = "$statePath.tmp"
+    try {
+        [void][IO.Directory]::CreateDirectory($stateDirectory)
+        $state.saved = @($script:savedReferences | Sort-Object)
+        [IO.File]::WriteAllText($temporaryPath, (ConvertTo-Json -InputObject $state))
+        if ([IO.File]::Exists($statePath)) {
+            $backupPath = "$statePath.bak"
+            [IO.File]::Replace($temporaryPath, $statePath, $backupPath)
+            [IO.File]::Delete($backupPath)
+        } else {
+            [IO.File]::Move($temporaryPath, $statePath)
+        }
+        $form.Text = 'NEC Ticker'
+    } catch {
+        $form.Text = 'NEC Ticker | Local save unavailable'
+        Write-Verbose "Could not save settings. $($_.Exception.Message)"
+    }
+}
+
+# A monotonic clock keeps countdowns stable if the system clock changes or the UI is busy.
+$clock = [Diagnostics.Stopwatch]::StartNew()
 
 $background = [Drawing.ColorTranslator]::FromHtml('#101B22')
 $surface = [Drawing.ColorTranslator]::FromHtml('#1D2D37')
@@ -61,14 +115,21 @@ $form.BackColor = $background
 $form.ForeColor = $foreground
 $form.FormBorderStyle = 'FixedSingle'
 $form.MaximizeBox = $false
-$form.TopMost = $true
+$form.TopMost = $state.pinned
 $form.StartPosition = 'Manual'
 
 $phaseLabel = Add-TickerLabel $form 'FOCUS SESSION' 16 13 170 22 10 $accent
-$sessionLabel = Add-TickerLabel $form '0 completed' 205 13 128 22 9 $muted
+$sessionLabel = Add-TickerLabel $form '' 190 13 143 22 9 $muted
 $sessionLabel.TextAlign = 'TopRight'
 $clockLabel = Add-TickerLabel $form '25:00' 12 32 320 72 39 $foreground
 $clockLabel.AccessibleName = 'Time remaining'
+$progressTrack = [Windows.Forms.Panel]::new()
+$progressTrack.Bounds = [Drawing.Rectangle]::new(16, 102, 318, 4)
+$progressTrack.BackColor = $surface
+$progressFill = [Windows.Forms.Panel]::new()
+$progressFill.BackColor = $accent
+$progressTrack.Controls.Add($progressFill)
+$form.Controls.Add($progressTrack)
 $start = Add-TickerButton $form 'Start focus' 16 112 134 -Primary
 $reset = Add-TickerButton $form 'Reset' 158 112 70
 $next = Add-TickerButton $form 'Show NEC card' 236 112 98
@@ -79,14 +140,16 @@ $cadence.Location = [Drawing.Point]::new(104, 154)
 $cadence.Size = [Drawing.Size]::new(230, 26)
 $cadence.DropDownStyle = 'DropDownList'
 $cadence.AccessibleName = $cadenceLabel.Text
-$cadence.Items.AddRange([object[]]@('At start of breaks', 'Every 10 focus minutes + breaks', 'Every 15 focus minutes + breaks'))
-$cadence.SelectedIndex = 0
+$cadence.Items.AddRange([object[]]@('At start of breaks', 'Every 10 focus minutes + breaks', 'Every 15 focus minutes + breaks', 'Only when I ask'))
+$cadence.SelectedIndex = $state.cadence
 $pin = [Windows.Forms.CheckBox]::new()
 $pin.Text = 'Keep on top'
-$pin.Checked = $true
+$pin.Checked = $state.pinned
 $pin.Location = [Drawing.Point]::new(16, 183)
 $pin.Size = [Drawing.Size]::new(145, 25)
 $form.Controls.AddRange([Windows.Forms.Control[]]@($cadence, $pin))
+$saved = Add-TickerButton $form '' 219 181 115
+$saved.Height = 28
 
 $cardPanel = [Windows.Forms.Panel]::new()
 $cardPanel.Location = [Drawing.Point]::new(16, 218)
@@ -99,12 +162,13 @@ $reference = Add-TickerLabel $cardPanel '' 13 10 292 22 10 $accent
 $title = Add-TickerLabel $cardPanel '' 13 34 292 28 14 $foreground
 $pointOne = Add-TickerLabel $cardPanel '' 13 70 292 44 10 $foreground
 $pointTwo = Add-TickerLabel $cardPanel '' 13 119 292 53 10 $foreground
-$source = Add-TickerButton $cardPanel 'Open source' 7 183 98
-$browse = Add-TickerButton $cardPanel 'Next card' 106 183 90
-$dismiss = Add-TickerButton $cardPanel 'Dismiss' 214 183 90
-$browse.FlatAppearance.MouseOverBackColor = $background
-$source.FlatAppearance.MouseOverBackColor = $background
-$dismiss.FlatAppearance.MouseOverBackColor = $background
+$source = Add-TickerButton $cardPanel 'Open source' 7 183 85
+$saveCard = Add-TickerButton $cardPanel 'Save' 93 183 67
+$browse = Add-TickerButton $cardPanel 'Next card' 161 183 75
+$dismiss = Add-TickerButton $cardPanel 'Dismiss' 237 183 74
+foreach ($button in @($source, $saveCard, $browse, $dismiss)) {
+    $button.FlatAppearance.MouseOverBackColor = $background
+}
 
 # Use the card position and a hidden marker as the two DPI-scaled window heights.
 $bottom = [Windows.Forms.Label]::new()
@@ -120,44 +184,93 @@ function Set-CardVisibility {
         $area = [Windows.Forms.Screen]::FromControl($form).WorkingArea
         $form.Top = [Math]::Max($area.Top, [Math]::Min($form.Top, $area.Bottom - $form.Height))
     } else {
+        $script:reviewingSaved = $false
         $script:hideCardAt = $null
         $form.ClientSize = [Drawing.Size]::new($form.ClientSize.Width, $cardPanel.Top)
     }
 }
 
+function Update-SavedControls {
+    $saved.Text = "Saved cards ($($script:savedReferences.Count))"
+    $saved.Enabled = $script:savedReferences.Count -gt 0
+    $saveCard.Text = 'Save'
+    if ($script:currentCard -and $script:savedReferences.Contains($script:currentCard.reference)) {
+        $saveCard.Text = 'Unsave'
+    }
+    $browse.Enabled = -not $script:reviewingSaved -or $script:savedReferences.Count -gt 1
+}
+
+function Show-Card {
+    param($Card, [switch]$Automatic)
+    $script:currentCard = $Card
+    $reference.Text = "2023 NEC  |  $($Card.reference)"
+    if ($script:reviewingSaved) { $reference.Text += '  |  Saved' }
+    $title.Text = $Card.title
+    $pointOne.Text = "- $($Card.points[0])"
+    $pointTwo.Text = "- $($Card.points[1])"
+    $script:hideCardAt = $null
+    if ($Automatic) { $script:hideCardAt = $clock.Elapsed.TotalSeconds + 45 }
+    Update-SavedControls
+    Set-CardVisibility $true
+}
+
 function Show-NextCard {
     param([switch]$Automatic)
+    if ($Automatic) {
+        if ($cadence.SelectedIndex -eq 3 -or $form.WindowState -eq 'Minimized') { return }
+        if ($cardPanel.Visible) {
+            $pointer = $cardPanel.PointToClient([Windows.Forms.Cursor]::Position)
+            if ($null -eq $script:hideCardAt -or $cardPanel.ClientRectangle.Contains($pointer)) { return }
+        }
+    }
+
+    $script:reviewingSaved = $false
     if ($script:deck.Count -eq 0) {
         $shuffled = @($cards | Get-Random -Count $cards.Count)
-        if ($shuffled[0] -eq $script:currentCard) {
+        if ($shuffled.Count -gt 1 -and $shuffled[0] -eq $script:currentCard) {
             $shuffled[0], $shuffled[1] = $shuffled[1], $shuffled[0]
         }
         foreach ($item in $shuffled) { $script:deck.Enqueue($item) }
     }
-
-    $script:currentCard = $script:deck.Dequeue()
-    $reference.Text = "2023 NEC  |  $($script:currentCard.reference)"
-    $title.Text = $script:currentCard.title
-    $pointOne.Text = "- $($script:currentCard.points[0])"
-    $pointTwo.Text = "- $($script:currentCard.points[1])"
-    $script:hideCardAt = $null
-    if ($Automatic) { $script:hideCardAt = [DateTime]::UtcNow.AddSeconds(45) }
-    Set-CardVisibility $true
+    Show-Card -Card ($script:deck.Dequeue()) -Automatic:$Automatic
 }
 
-# A monotonic clock keeps countdowns stable if the system clock changes or the UI is busy.
-$clock = [Diagnostics.Stopwatch]::StartNew()
+function Show-SavedCard {
+    param([switch]$Advance)
+    $savedCards = @($cards | Where-Object { $script:savedReferences.Contains($_.reference) })
+    if ($savedCards.Count -eq 0) {
+        Set-CardVisibility $false
+        Update-SavedControls
+        return
+    }
+    $index = 0
+    if ($Advance) {
+        $index = ([Array]::IndexOf($savedCards, $script:currentCard) + 1) % $savedCards.Count
+    }
+    $script:reviewingSaved = $true
+    Show-Card -Card $savedCards[$index]
+}
 
 function Get-CardInterval {
-    return @(0, 600, 900)[$cadence.SelectedIndex]
+    return @(0, 600, 900, 0)[$cadence.SelectedIndex]
 }
 
 function Update-TimerDisplay {
     $seconds = [int][Math]::Ceiling($script:remaining)
     $clockLabel.Text = '{0:00}:{1:00}' -f [Math]::Floor($seconds / 60), ($seconds % 60)
-    $sessionLabel.Text = "$($script:completed) completed"
+    $sessionLabel.Text = "$($state.completed) done today"
     $phaseLabel.Text = 'FOCUS SESSION'
-    if ($script:isBreak) { $phaseLabel.Text = 'SHORT BREAK' }
+    $phaseDuration = $focusSeconds
+    $reset.Text = 'Reset'
+    if ($script:isBreak) {
+        $phaseLabel.Text = 'SHORT BREAK'
+        $phaseDuration = $breakSeconds
+        $reset.Text = 'End break'
+    }
+    $progressFill.Size = [Drawing.Size]::new(
+        [int]($progressTrack.ClientSize.Width * (1 - $script:remaining / $phaseDuration)),
+        $progressTrack.ClientSize.Height
+    )
     if ($null -ne $script:deadline) {
         $start.Text = 'Pause'
     } elseif ($script:isBreak) {
@@ -179,7 +292,8 @@ function Update-Timer {
             $script:remaining = $focusSeconds
             $script:deadline = $null
         } else {
-            $script:completed++
+            $state.completed++
+            Save-TickerState
             $script:isBreak = $true
             $script:remaining = $breakSeconds
             $script:deadline = $clock.Elapsed.TotalSeconds + $breakSeconds
@@ -218,18 +332,43 @@ $cadence.Add_SelectedIndexChanged({
         if (-not $script:isBreak) { $elapsed = $focusSeconds - $script:remaining }
         $script:nextCardAt = ([Math]::Floor($elapsed / $interval) + 1) * $interval
     }
+    $state.cadence = $cadence.SelectedIndex
+    Save-TickerState
 })
-$pin.Add_CheckedChanged({ $form.TopMost = $pin.Checked })
+$pin.Add_CheckedChanged({
+    $form.TopMost = $pin.Checked
+    $state.pinned = $pin.Checked
+    Save-TickerState
+})
 $next.Add_Click({ Show-NextCard })
-$browse.Add_Click({ Show-NextCard })
+$saved.Add_Click({ Show-SavedCard })
+$saveCard.Add_Click({
+    if (-not $script:savedReferences.Add($script:currentCard.reference)) {
+        [void]$script:savedReferences.Remove($script:currentCard.reference)
+        if ($script:reviewingSaved) { Show-SavedCard }
+    }
+    $script:hideCardAt = $null
+    Update-SavedControls
+    Save-TickerState
+})
+$browse.Add_Click({
+    if ($script:reviewingSaved) { Show-SavedCard -Advance } else { Show-NextCard }
+})
 $dismiss.Add_Click({ Set-CardVisibility $false })
 $source.Add_Click({ Start-Process -FilePath $script:currentCard.source })
 
 $timer = [Windows.Forms.Timer]::new()
 $timer.Interval = 200
 $timer.Add_Tick({
+    $today = [DateTime]::Today.ToString('yyyy-MM-dd')
+    if ($state.date -ne $today) {
+        $state.date = $today
+        $state.completed = 0
+        Update-TimerDisplay
+        Save-TickerState
+    }
     Update-Timer
-    if ($null -ne $script:hideCardAt -and [DateTime]::UtcNow -ge $script:hideCardAt) {
+    if ($null -ne $script:hideCardAt -and $clock.Elapsed.TotalSeconds -ge $script:hideCardAt) {
         $pointer = $cardPanel.PointToClient([Windows.Forms.Cursor]::Position)
         if (-not $cardPanel.ClientRectangle.Contains($pointer)) { Set-CardVisibility $false }
     }
@@ -237,12 +376,40 @@ $timer.Add_Tick({
 $form.Add_Shown({
     $area = [Windows.Forms.Screen]::PrimaryScreen.WorkingArea
     $form.Location = [Drawing.Point]::new($area.Right - $form.Width - 16, $area.Top + 16)
+    if ($null -ne $state.x -and $null -ne $state.y) {
+        $location = [Drawing.Point]::new($state.x, $state.y)
+        $screen = [Windows.Forms.Screen]::FromPoint($location).WorkingArea
+        if ($screen.Contains($location)) {
+            $form.Location = [Drawing.Point]::new(
+                [Math]::Max($screen.Left, [Math]::Min($location.X, $screen.Right - $form.Width)),
+                [Math]::Max($screen.Top, [Math]::Min($location.Y, $screen.Bottom - $form.Height))
+            )
+        }
+    }
+    $script:nextCardAt = Get-CardInterval
+    Update-TimerDisplay
+    Update-SavedControls
     $timer.Start()
 })
+$form.Add_FormClosing({
+    if ($form.WindowState -eq 'Normal') {
+        $state.x = $form.Left
+        $state.y = $form.Top
+    }
+    Save-TickerState
+})
 
+$firstInstance = $false
+$instance = [Threading.Mutex]::new($true, 'Local\NecTicker', [ref]$firstInstance)
 try {
-    [Windows.Forms.Application]::Run($form)
+    if ($firstInstance) {
+        [Windows.Forms.Application]::Run($form)
+    } else {
+        [void][Windows.Forms.MessageBox]::Show('NEC Ticker is already running.', 'NEC Ticker')
+    }
 } finally {
+    if ($firstInstance) { $instance.ReleaseMutex() }
+    $instance.Dispose()
     $timer.Dispose()
     $form.Dispose()
 }
