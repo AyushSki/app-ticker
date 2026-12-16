@@ -4,11 +4,11 @@ NEC Ticker is a Windows desktop Pomodoro timer that shows short NEC study cards 
 
 ## Run it
 
-Keep `Start NEC Ticker.cmd`, `NecTicker.ps1`, and `nec-cards.json` together. Double-click `Start NEC Ticker.cmd`. The app uses Windows PowerShell 5.1 and Windows Forms.
+Extract the ZIP and keep `Start NEC Ticker.cmd`, `NecTicker.ps1`, and `nec-cards.json` together. Double-click `Start NEC Ticker.cmd`. The launcher opens the app without leaving a Command Prompt window open. The app uses Windows PowerShell 5.1 and Windows Forms.
 
 ## Use it
 
-- Select **Start focus** for a 25-minute session. A five-minute break starts automatically when the focus session ends. Select **End break** to return to the focus timer early.
+- Select **Start focus** for a 25-minute session. The timer shows the upcoming five-minute break and starts its countdown automatically at the end of focus. After the break, select **Start focus** when you're ready. Select **End break** if you want to return to the focus timer early.
 - An NEC card appears at the start of each break. Use **Show cards** to also see cards every 10 or 15 minutes of focus time, or choose **Only when I ask** for quiet sessions. Automatic cards close after 45 seconds unless your pointer is over the card. Cards you open yourself stay visible until you dismiss them.
 - Select **Show NEC card** to study whenever you want. **Next card** draws from the shuffled deck, and **Open source** opens the supporting reference.
 - Use **Save** on any card and **Saved cards** to review your collection. Select **Unsave** to remove a card from that collection.
