@@ -155,26 +155,26 @@ $saved.Height = 28
 
 $cardPanel = [Windows.Forms.Panel]::new()
 $cardPanel.Location = [Drawing.Point]::new(16, 242)
-$cardPanel.Size = [Drawing.Size]::new(318, 228)
+$cardPanel.Size = [Drawing.Size]::new(318, 242)
 $cardPanel.BackColor = $surface
 $cardPanel.Visible = $false
 $form.Controls.Add($cardPanel)
 
 $reference = Add-TickerLabel $cardPanel '' 13 10 292 22 10 $accent
 $title = Add-TickerLabel $cardPanel '' 13 34 292 28 14 $foreground
-$pointOne = Add-TickerLabel $cardPanel '' 13 70 292 44 10 $foreground
-$pointTwo = Add-TickerLabel $cardPanel '' 13 119 292 53 10 $foreground
-$source = Add-TickerButton $cardPanel 'Open source' 7 183 85
-$saveCard = Add-TickerButton $cardPanel 'Save' 93 183 67
-$browse = Add-TickerButton $cardPanel 'Next card' 161 183 75
-$dismiss = Add-TickerButton $cardPanel 'Dismiss' 237 183 74
+$pointOne = Add-TickerLabel $cardPanel '' 13 70 292 58 10 $foreground
+$pointTwo = Add-TickerLabel $cardPanel '' 13 133 292 58 10 $foreground
+$source = Add-TickerButton $cardPanel 'Open source' 7 197 85
+$saveCard = Add-TickerButton $cardPanel 'Save' 93 197 67
+$browse = Add-TickerButton $cardPanel 'Next card' 161 197 75
+$dismiss = Add-TickerButton $cardPanel 'Dismiss' 237 197 74
 foreach ($button in @($source, $saveCard, $browse, $dismiss)) {
     $button.FlatAppearance.MouseOverBackColor = $background
 }
 
 # Use the card position and a hidden marker as the two DPI-scaled window heights.
 $bottom = [Windows.Forms.Label]::new()
-$bottom.Top = 486
+$bottom.Top = 500
 $bottom.Visible = $false
 $form.Controls.Add($bottom)
 

@@ -16,4 +16,4 @@ Extract the ZIP and keep `Start NEC Ticker.cmd`, `NecTicker.ps1`, and `nec-cards
 
 The app stores its settings on this Windows account under `%LOCALAPPDATA%\NEC Ticker`.
 
-The ten starter cards use the [2023 NEC](https://www.nfpa.org/product/nfpa-70-national-electrical-code-nec/p0070code?edition=2023&format=PDF). They summarize common electrical MEP lookup topics in plain language. For project decisions, verify the requirements in the edition adopted for the project and any local amendments.
+The app includes 40 [2023 NEC](https://www.nfpa.org/product/nfpa-70-national-electrical-code-nec/p0070code?edition=2023&format=PDF) study cards. Topics include load calculations, protection, grounding, raceways, fault ratings, HVAC, elevators, EV charging, and emergency and standby power. Each shuffle works through the full deck during the current app session. For project decisions, verify the requirements in the edition adopted for the project and any local amendments.

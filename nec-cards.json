@@ -58,5 +58,185 @@
     "title": "Motor circuits",
     "points": ["Find the requirements for motor circuit conductors and control equipment.", "Review motor overload protection and branch-circuit fault protection as separate checks."],
     "source": "https://www.nfpa.org/-/media/project/storefront/catalog/files/nec/nec-2023-2029-restructure.pdf?rev=d73eb274f19d4b5ca73f25a26ce3134a#page=6"
+  },
+  {
+    "reference": "110.3(B)",
+    "title": "Listing and instructions",
+    "points": ["Find the instructions that are part of the equipment listing or labeling.", "Compare the proposed installation with those instructions during submittal review."],
+    "source": "https://www.mikeholt.com/newsletters.php?action=display&letterID=2945"
+  },
+  {
+    "reference": "110.9",
+    "title": "Interrupting rating",
+    "points": ["Locate the available fault current at the protective device on the one-line.", "Check the breaker's or fuse's interrupting rating at the applicable voltage."],
+    "source": "https://www.mikeholt.com/newsletters.php?action=display&letterID=2945"
+  },
+  {
+    "reference": "110.10",
+    "title": "Short-circuit ratings",
+    "points": ["Find the equipment short-circuit current rating on the submittal or nameplate.", "Review it alongside the available fault current and protective device."],
+    "source": "https://automotive.eaton.com/us/en-us/products/electrical-circuit-protection/fuses/short-circuit-current-ratings.html"
+  },
+  {
+    "reference": "110.26",
+    "title": "Electrical working space",
+    "points": ["Mark the equipment working space on the electrical room plan.", "Look up the applicable depth, width, height, and access provisions."],
+    "source": "https://www.nfpa.org/news-blogs-and-articles/blogs/2022/11/30/electrical-room-basics-part-1?l=108"
+  },
+  {
+    "reference": "210.8",
+    "title": "GFCI protection",
+    "points": ["Identify the occupancy and location of the outlet or equipment.", "Check the part of 210.8 that applies when marking GFCI protection on plans."],
+    "source": "https://www.homedepot.com/c/ab/nec-2023-code-changes/9ba683603be9fa5395fab901e21904c9"
+  },
+  {
+    "reference": "210.12",
+    "title": "AFCI protection",
+    "points": ["Look up which occupancies and branch circuits are covered.", "Check the provisions that apply to new work and to circuit modifications."],
+    "source": "https://www.homedepot.com/c/ab/nec-2023-code-changes/9ba683603be9fa5395fab901e21904c9"
+  },
+  {
+    "reference": "Article 225",
+    "title": "Outdoor circuits and feeders",
+    "points": ["Use this reference when a branch circuit or feeder runs outside a building.", "For a detached structure, locate the supply and disconnect on the site plan."],
+    "source": "https://www.nfpa.org/-/media/project/storefront/catalog/files/nec/nec-2023-2029-restructure.pdf?rev=-1#page=2"
+  },
+  {
+    "reference": "Article 230",
+    "title": "Electrical services",
+    "points": ["Trace the service conductors and service equipment on the one-line.", "Look up the service disconnect and protection requirements for that arrangement."],
+    "source": "https://www.nfpa.org/-/media/project/storefront/catalog/files/nec/nec-2023-2029-restructure.pdf?rev=-1#page=2"
+  },
+  {
+    "reference": "Article 242",
+    "title": "Overvoltage protection",
+    "points": ["Locate the surge protective devices shown on the one-line.", "Review how each device is identified and applied at its installation point."],
+    "source": "https://www.nfpa.org/-/media/project/storefront/catalog/files/nec/nec-2023-2029-restructure.pdf?rev=-1#page=2"
+  },
+  {
+    "reference": "Table 250.122",
+    "title": "Equipment ground sizing",
+    "points": ["Identify the upstream overcurrent device when reviewing the ground conductor.", "Open the table and check related provisions for the conductor arrangement."],
+    "source": "https://www.ecmag.com/magazine/articles/article-detail/rules-for-separately-derived-systems-to-ground-or-not-to-ground-and-other-questions"
+  },
+  {
+    "reference": "250.30",
+    "title": "Separately derived systems",
+    "points": ["Determine whether the source is a separately derived system.", "On the one-line, trace the system bonding jumper and grounding electrode conductor."],
+    "source": "https://www.ecmag.com/magazine/articles/article-detail/rules-for-separately-derived-systems-to-ground-or-not-to-ground-and-other-questions"
+  },
+  {
+    "reference": "300.5",
+    "title": "Underground wiring",
+    "points": ["Identify the site condition and wiring method on the duct bank or trench detail.", "Look up the applicable cover and protection provisions in the adopted edition."],
+    "source": "https://efcog.org/wp-content/uploads/Wgs/Safety%20Working%20Group/Best%20Practices/Worker%20Safety%20-%20Health/Electrical%20Safety/BP260%20Adoption%20of%20NFPA%2070%20National%20Electrical%20Code%202023%20in%20place%20of%20NFPA%2070%202020%20Crosswalk.pdf"
+  },
+  {
+    "reference": "310.15",
+    "title": "Ampacity adjustments",
+    "points": ["Identify ambient temperature and the current-carrying conductor count.", "Look up whether those conditions trigger correction or adjustment factors."],
+    "source": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2025_NEC_P06_PISubmittals.pdf#page=114"
+  },
+  {
+    "reference": "314.16",
+    "title": "Box fill",
+    "points": ["Identify conductors, devices, and fittings that affect the required box volume.", "Compare the applicable volume allowances with the box's available volume."],
+    "source": "https://www.otwapps.com/boxfill.html"
+  },
+  {
+    "reference": "Chapter 9, Table 1",
+    "title": "Raceway fill",
+    "points": ["Find the allowable fill for the run and read the relevant table notes.", "Look up the raceway's usable area and the conductors' areas in the related tables."],
+    "source": "https://www.youtube.com/watch?v=sYjlW7VwpYo"
+  },
+  {
+    "reference": "Article 358",
+    "title": "Electrical metallic tubing",
+    "points": ["Check where the plan calls for EMT and review the permitted uses.", "Look up the support and fitting provisions for the proposed route."],
+    "source": "https://www.nfpa.org/-/media/project/storefront/catalog/files/nec/nec-2023-2029-restructure.pdf?rev=-1#page=5"
+  },
+  {
+    "reference": "Article 392",
+    "title": "Cable trays",
+    "points": ["Review the cable types and tray sizes shown on the routing plan.", "Use the tray article to look up fill, installation, and bonding considerations."],
+    "source": "https://www.nfpa.org/-/media/project/storefront/catalog/files/nec/nec-2023-2029-restructure.pdf?rev=-1#page=4"
+  },
+  {
+    "reference": "Article 410",
+    "title": "Luminaires",
+    "points": ["Coordinate fixture type, mounting details, and location on the lighting plan.", "Look up provisions relevant to the fixture and its installation environment."],
+    "source": "https://www.nfpa.org/-/media/project/storefront/catalog/files/nec/nec-2023-2029-restructure.pdf?rev=-1#page=6"
+  },
+  {
+    "reference": "Article 440",
+    "title": "A/C and refrigeration",
+    "points": ["Find minimum circuit ampacity and protection markings on the unit submittal.", "Use the article to check the supply circuit and disconnect for that equipment."],
+    "source": "https://www.nfpa.org/-/media/project/storefront/catalog/files/nec/nec-2023-2029-restructure.pdf?rev=-1#page=6"
+  },
+  {
+    "reference": "Article 445",
+    "title": "Generators",
+    "points": ["Identify the generator on the one-line and check its nameplate information.", "Look up the generator-specific provisions for protection and disconnecting means."],
+    "source": "https://www.nfpa.org/-/media/project/storefront/catalog/files/nec/nec-2023-2029-restructure.pdf?rev=-1#page=3"
+  },
+  {
+    "reference": "Article 450",
+    "title": "Transformers",
+    "points": ["Review transformer type, location, and primary and secondary ratings.", "Look up the transformer protection and installation provisions for that equipment."],
+    "source": "https://www.nfpa.org/-/media/project/storefront/catalog/files/nec/nec-2023-2029-restructure.pdf?rev=-1#page=6"
+  },
+  {
+    "reference": "Article 517",
+    "title": "Health care facilities",
+    "points": ["Confirm patient care space classifications with the project team.", "Review how essential electrical system branches are shown on the one-line."],
+    "source": "https://www.youtube.com/watch?v=4eUkZxX9LHk"
+  },
+  {
+    "reference": "Article 620",
+    "title": "Elevator electrical systems",
+    "points": ["Coordinate elevator power and disconnect locations with vendor drawings.", "Look up the applicable equipment supply and auxiliary circuit provisions."],
+    "source": "https://www.nfpa.org/-/media/project/storefront/catalog/files/nec/nec-2023-2029-restructure.pdf?rev=-1#page=6"
+  },
+  {
+    "reference": "Article 625",
+    "title": "EV charging equipment",
+    "points": ["Record charger ratings and any load management shown on the site plan.", "Check the EV equipment and supply provisions for the proposed system."],
+    "source": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2025_NEC_P12_FD_PIResponses.pdf#page=103"
+  },
+  {
+    "reference": "Article 690",
+    "title": "Solar photovoltaic systems",
+    "points": ["Identify the array, inverter, and disconnects on the PV one-line.", "Look up the PV rules and track the separate interconnection review."],
+    "source": "https://www.nfpa.org/-/media/project/storefront/catalog/files/nec/nec-2023-2029-restructure.pdf?rev=-1#page=3"
+  },
+  {
+    "reference": "Article 700",
+    "title": "Emergency systems",
+    "points": ["Confirm the load classification with the project's life safety design.", "Trace emergency feeders, transfer equipment, and loads on the one-line."],
+    "source": "https://www.ecmweb.com/national-electrical-code/code-basics/article/21283566/nec-requirements-for-standby-power-systems"
+  },
+  {
+    "reference": "Article 701",
+    "title": "Legally required standby",
+    "points": ["Identify the loads the project classifies as legally required standby.", "Review the standby source, transfer equipment, and how those loads are served."],
+    "source": "https://www.ecmweb.com/national-electrical-code/code-basics/article/21283566/nec-requirements-for-standby-power-systems"
+  },
+  {
+    "reference": "Article 702",
+    "title": "Optional standby",
+    "points": ["List the optional loads the owner wants to serve during an outage.", "Use that list to review the standby source and transfer arrangement."],
+    "source": "https://www.ecmweb.com/national-electrical-code/code-basics/article/21283566/nec-requirements-for-standby-power-systems"
+  },
+  {
+    "reference": "Article 706",
+    "title": "Energy storage systems",
+    "points": ["Identify the storage equipment, disconnects, and connection point.", "Look up electrical installation provisions for the planned storage system."],
+    "source": "https://www.nfpa.org/-/media/project/storefront/catalog/files/nec/nec-2023-2029-restructure.pdf?rev=-1#page=3"
+  },
+  {
+    "reference": "Article 760",
+    "title": "Fire alarm circuits",
+    "points": ["Identify the circuit types on the fire alarm riser and wiring notes.", "Look up the applicable wiring method and separation provisions."],
+    "source": "https://www.mikeholt.com/newsletters.php?action=display&letterID=2838"
   }
 ]
