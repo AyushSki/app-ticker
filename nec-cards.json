@@ -1,0 +1,62 @@
+[
+  {
+    "reference": "Table 310.16",
+    "title": "Conductor ampacity",
+    "points": ["Find the ampacity by conductor size, material, and temperature column.", "Review the table conditions, termination limits, and applicable corrections."],
+    "source": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2025_NEC_P06_PISubmittals.pdf#page=114"
+  },
+  {
+    "reference": "Article 220",
+    "title": "Load calculations",
+    "points": ["Look here for branch-circuit, feeder, and service load calculations.", "Look up the applicable calculation method and demand factors for the loads involved."],
+    "source": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2025_NEC_P02_FD_PIResponses.pdf#page=455"
+  },
+  {
+    "reference": "Article 215",
+    "title": "Feeders",
+    "points": ["Review the feeder conductor and overcurrent protection requirements.", "Use the calculated load as an input when reviewing the feeder design."],
+    "source": "https://www.mikeholt.com/newsletters.php?action=display&letterID=2935"
+  },
+  {
+    "reference": "110.14(C)",
+    "title": "Termination temperatures",
+    "points": ["Check the temperature limits that apply at equipment terminals.", "Look up how those limits affect the ampacity used for the final conductor selection."],
+    "source": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2025_NEC_P01_FD_PIResponses.pdf#page=187"
+  },
+  {
+    "reference": "Article 210",
+    "title": "Branch circuits",
+    "points": ["Start here when reviewing branch-circuit requirements.", "Look up rules for the circuit rating and the outlets or loads it serves."],
+    "source": "https://www.nfpa.org/-/media/project/storefront/catalog/files/nec/nec-2023-2029-restructure.pdf?rev=-1#page=2"
+  },
+  {
+    "reference": "Article 240",
+    "title": "Overcurrent protection",
+    "points": ["Review the rules for protecting conductors against overcurrent.", "Find the provisions that apply to your fuse or circuit breaker selection."],
+    "source": "https://www.mikeholt.com/newsletters.php?action=display&letterID=2989"
+  },
+  {
+    "reference": "Article 250",
+    "title": "Grounding and bonding",
+    "points": ["Look up the rules for grounding electrodes, equipment grounding, and bonding.", "Trace the equipment ground-fault current path on the one-line."],
+    "source": "https://www.nfpa.org/education-and-research/electrical/the-basics-of-grounding-and-bonding"
+  },
+  {
+    "reference": "Article 300",
+    "title": "Wiring methods",
+    "points": ["Start here for general wiring methods and materials requirements.", "Identify the wiring method so you can look up its specific article as well."],
+    "source": "https://www.nfpa.org/-/media/project/storefront/catalog/files/nec/nec-2023-2029-restructure.pdf?rev=d73eb274f19d4b5ca73f25a26ce3134a#page=3"
+  },
+  {
+    "reference": "Article 408",
+    "title": "Panelboards and switchgear",
+    "points": ["Use this article when reviewing panelboards, switchboards, or switchgear.", "Look up the requirements that apply to the specific equipment on your schedule."],
+    "source": "https://www.nfpa.org/-/media/project/storefront/catalog/files/nec/nec-2023-2029-restructure.pdf?rev=d73eb274f19d4b5ca73f25a26ce3134a#page=6"
+  },
+  {
+    "reference": "Article 430",
+    "title": "Motor circuits",
+    "points": ["Find the requirements for motor circuit conductors and control equipment.", "Review motor overload protection and branch-circuit fault protection as separate checks."],
+    "source": "https://www.nfpa.org/-/media/project/storefront/catalog/files/nec/nec-2023-2029-restructure.pdf?rev=d73eb274f19d4b5ca73f25a26ce3134a#page=6"
+  }
+]
