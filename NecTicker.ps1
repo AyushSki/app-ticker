@@ -74,6 +74,7 @@ $surface = [Drawing.ColorTranslator]::FromHtml('#1D2D37')
 $foreground = [Drawing.ColorTranslator]::FromHtml('#F3F8FA')
 $muted = [Drawing.ColorTranslator]::FromHtml('#B7CCD7')
 $accent = [Drawing.ColorTranslator]::FromHtml('#7FE3C2')
+$breakAccent = [Drawing.ColorTranslator]::FromHtml('#A7D7FF')
 
 function Add-TickerLabel {
     param($Parent, [string]$Text, [int]$X, [int]$Y, [int]$Width, [int]$Height, [int]$FontSize, $Color)
@@ -110,7 +111,7 @@ $form.Text = 'NEC Ticker'
 $form.Font = [Drawing.Font]::new('Segoe UI', 9)
 $form.AutoScaleMode = 'Dpi'
 $form.AutoScaleDimensions = [Drawing.SizeF]::new(96, 96)
-$form.ClientSize = [Drawing.Size]::new(350, 218)
+$form.ClientSize = [Drawing.Size]::new(350, 242)
 $form.BackColor = $background
 $form.ForeColor = $foreground
 $form.FormBorderStyle = 'FixedSingle'
@@ -123,20 +124,21 @@ $sessionLabel = Add-TickerLabel $form '' 190 13 143 22 9 $muted
 $sessionLabel.TextAlign = 'TopRight'
 $clockLabel = Add-TickerLabel $form '25:00' 12 32 320 72 39 $foreground
 $clockLabel.AccessibleName = 'Time remaining'
+$nextPhaseLabel = Add-TickerLabel $form '' 16 100 318 22 9 $muted
 $progressTrack = [Windows.Forms.Panel]::new()
-$progressTrack.Bounds = [Drawing.Rectangle]::new(16, 102, 318, 4)
+$progressTrack.Bounds = [Drawing.Rectangle]::new(16, 126, 318, 4)
 $progressTrack.BackColor = $surface
 $progressFill = [Windows.Forms.Panel]::new()
 $progressFill.BackColor = $accent
 $progressTrack.Controls.Add($progressFill)
 $form.Controls.Add($progressTrack)
-$start = Add-TickerButton $form 'Start focus' 16 112 134 -Primary
-$reset = Add-TickerButton $form 'Reset' 158 112 70
-$next = Add-TickerButton $form 'Show NEC card' 236 112 98
+$start = Add-TickerButton $form 'Start focus' 16 136 134 -Primary
+$reset = Add-TickerButton $form 'Reset' 158 136 70
+$next = Add-TickerButton $form 'Show NEC card' 236 136 98
 
-$cadenceLabel = Add-TickerLabel $form 'Show cards' 16 157 88 22 9 $muted
+$cadenceLabel = Add-TickerLabel $form 'Show cards' 16 181 88 22 9 $muted
 $cadence = [Windows.Forms.ComboBox]::new()
-$cadence.Location = [Drawing.Point]::new(104, 154)
+$cadence.Location = [Drawing.Point]::new(104, 178)
 $cadence.Size = [Drawing.Size]::new(230, 26)
 $cadence.DropDownStyle = 'DropDownList'
 $cadence.AccessibleName = $cadenceLabel.Text
@@ -145,14 +147,14 @@ $cadence.SelectedIndex = $state.cadence
 $pin = [Windows.Forms.CheckBox]::new()
 $pin.Text = 'Keep on top'
 $pin.Checked = $state.pinned
-$pin.Location = [Drawing.Point]::new(16, 183)
+$pin.Location = [Drawing.Point]::new(16, 207)
 $pin.Size = [Drawing.Size]::new(145, 25)
 $form.Controls.AddRange([Windows.Forms.Control[]]@($cadence, $pin))
-$saved = Add-TickerButton $form '' 219 181 115
+$saved = Add-TickerButton $form '' 219 205 115
 $saved.Height = 28
 
 $cardPanel = [Windows.Forms.Panel]::new()
-$cardPanel.Location = [Drawing.Point]::new(16, 218)
+$cardPanel.Location = [Drawing.Point]::new(16, 242)
 $cardPanel.Size = [Drawing.Size]::new(318, 228)
 $cardPanel.BackColor = $surface
 $cardPanel.Visible = $false
@@ -172,7 +174,7 @@ foreach ($button in @($source, $saveCard, $browse, $dismiss)) {
 
 # Use the card position and a hidden marker as the two DPI-scaled window heights.
 $bottom = [Windows.Forms.Label]::new()
-$bottom.Top = 462
+$bottom.Top = 486
 $bottom.Visible = $false
 $form.Controls.Add($bottom)
 
@@ -260,13 +262,18 @@ function Update-TimerDisplay {
     $clockLabel.Text = '{0:00}:{1:00}' -f [Math]::Floor($seconds / 60), ($seconds % 60)
     $sessionLabel.Text = "$($state.completed) done today"
     $phaseLabel.Text = 'FOCUS SESSION'
+    $phaseLabel.ForeColor = $accent
+    $nextPhaseLabel.Text = "Up next: $($breakSeconds / 60)-minute break (starts automatically)"
     $phaseDuration = $focusSeconds
     $reset.Text = 'Reset'
     if ($script:isBreak) {
         $phaseLabel.Text = 'SHORT BREAK'
+        $phaseLabel.ForeColor = $breakAccent
+        $nextPhaseLabel.Text = 'Start focus when you are ready after the break.'
         $phaseDuration = $breakSeconds
         $reset.Text = 'End break'
     }
+    $progressFill.BackColor = $phaseLabel.ForeColor
     $progressFill.Size = [Drawing.Size]::new(
         [int]($progressTrack.ClientSize.Width * (1 - $script:remaining / $phaseDuration)),
         $progressTrack.ClientSize.Height
@@ -312,8 +319,9 @@ $start.Add_Click({
     if ($null -eq $script:deadline) {
         $script:deadline = $clock.Elapsed.TotalSeconds + $script:remaining
     } else {
+        $activeDeadline = $script:deadline
         Update-Timer
-        $script:deadline = $null
+        if ($script:deadline -eq $activeDeadline) { $script:deadline = $null }
     }
     Update-TimerDisplay
 })
